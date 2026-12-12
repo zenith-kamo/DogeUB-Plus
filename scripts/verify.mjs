@@ -103,6 +103,24 @@ if (fs.existsSync('dist') && !process.argv.includes('--fast')) {
   }
 }
 
+// ---- 7. assets referenced by html/svg exist -------------------------------
+// Catches dead references such as a modulepreload pointing at a chunk name that
+// no build ever emitted.
+const ASSET_REF = /["'](\.\/(?![.]{2})[^"']+?\.(?:js|mjs|css|svg|w))["']/g;
+for (const tree of ['src', 'dist']) {
+  if (!fs.existsSync(tree)) continue;
+  for (const rel of walkDir(tree)) {
+    if (!/\.(?:html|svg)$/.test(rel)) continue;
+    const text = fs.readFileSync(path.join(tree, rel), 'utf8');
+    for (const m of text.matchAll(ASSET_REF)) {
+      const target = path.posix.normalize(path.posix.join(path.posix.dirname(rel), m[1]));
+      if (!fs.existsSync(path.join(tree, target))) {
+        problems.push(`${tree}/${rel}: dead asset reference ${m[1]}`);
+      }
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`verify: ${problems.length} problem(s)`);
   for (const p of problems.slice(0, 40)) console.error('  ' + p);

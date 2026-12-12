@@ -1,0 +1,3 @@
+repo=xorynix/dogeub
+commit=ff214948c74c23089dc72b521470bbfd359abe07
+note=do not edit; regenerate with scripts/fetch-upstream.mjs

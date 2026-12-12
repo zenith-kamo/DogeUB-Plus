@@ -67,14 +67,32 @@ function installDom(log) {
   }
 }
 
+// Scratch dirs must be cleaned up: an earlier version copied the whole tree
+// (including x/*.mjs at 2 MB each) per module and leaked ~4 GB of temp dirs.
+const scratchDirs = [];
+process.on('exit', () => {
+  for (const d of scratchDirs) {
+    try {
+      fs.rmSync(d, { recursive: true, force: true });
+    } catch {}
+  }
+});
+
 async function load(file, log) {
   installDom(log);
-  // Copy the whole tree to a temp dir so relative specifiers ("./CgvsJPj0.js")
-  // resolve like they do in the browser; load the real file via file:// URL.
+  // Relative specifiers ("./CgvsJPj0.js") only resolve when the module sits next
+  // to its siblings, so mirror just the JS files into a scratch dir.
+  const root = path.resolve(path.dirname(path.dirname(file)));
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dogeub-probe-'));
-  fs.cpSync(path.dirname(path.dirname(path.resolve(file))), tmp, { recursive: true });
-  const ext = path.extname(file);
-  const url = pathToFileURL(path.join(tmp, path.relative(path.dirname(path.dirname(path.resolve(file))), path.resolve(file))));
+  scratchDirs.push(tmp);
+  for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !/\.m?js$/.test(entry.name)) continue;
+    const from = path.join(entry.parentPath ?? entry.path, entry.name);
+    const to = path.join(tmp, path.relative(root, from));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.copyFileSync(from, to);
+  }
+  const url = pathToFileURL(path.join(tmp, path.relative(root, path.resolve(file))));
   url.search = `?n=${Date.now()}${Math.random()}`;
   try {
     return await import(url.href);

@@ -82,7 +82,7 @@ const headNodes = [
   { tag: 'meta', attrs: { charset: 'UTF-8' } },
   { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '' } },
   { tag: 'meta', attrs: { name: 'viewport', content: 'initial-scale=1, width=device-width' } },
-  { tag: 'link', attrs: { rel: 'modulepreload', href: './chunks/preload-helper.CgvsJPj0.js', crossorigin: '' } },
+  { tag: 'link', attrs: { rel: 'modulepreload', href: './chunks/CgvsJPj0.js', crossorigin: '' } },
 ];
 for (const nodeDef of headNodes) {
   const node = document.createElement(nodeDef.tag);

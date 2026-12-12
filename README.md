@@ -4,29 +4,39 @@ This repo holds the **same app three times**, at three levels of readability:
 
 | Directory   | What it is                                                                 |
 | ----------- | -------------------------------------------------------------------------- |
-| `public/`   | The shipped static build, exactly as downloaded (obfuscated).              |
+| `public/`   | The shipped **static build**, exactly as downloaded (obfuscated).          |
 | `src/`      | The same build with the obfuscation removed — readable ES modules.         |
 | `dist/`     | `src/` re-obfuscated by this repo's build (generated, not committed).      |
+| `upstream/` | The **non-static** upstream sources this static build came from (2 repos).  |
 
 `public/` is the reference: it is the input for deobfuscation and the yardstick
 the build output is checked against. `npm run deobfuscate` regenerates `src/`
 from it, `npm run build` regenerates `dist/` from `src/`, and `npm run verify`
 proves all three stay consistent.
 
+`upstream/` is context, not input — it is what *produces* `public/`, and it is a
+different layer (React JSX, a Fastify server, a Vite config). Do not generate
+`src/` or `dist/` from it. See [`upstream/README-JA.md`](upstream/README-JA.md)
+for the two repos, the `static` / `non-static` split, and a size-matched
+comparison of the runtime files; the obfuscator settings in
+`upstream/vite.config.js` are what `scripts/build.mjs` mirrors.
+
 ## Commands
 
 ```bash
 npm install
 
-npm run deobfuscate   # public/ -> src/   (webcrack)
-npm run build         # src/    -> dist/  (esbuild + javascript-obfuscator)
-npm run verify        # parse + layout + module-graph + behavioural equivalence
+npm run deobfuscate     # public/ -> src/   (webcrack)
+npm run build           # src/    -> dist/  (esbuild + javascript-obfuscator)
+npm run verify          # parse + layout + module-graph + assets + equivalence
+npm run fetch:upstream  # refresh upstream/ from both GitHub repos
 ```
 
 `verify` is also `npm test`. Use `node scripts/verify.mjs --fast` to skip the
 behavioural pass.
 
 ## How the deobfuscation works
+
 
 The shipped bundle was obfuscated by
 [javascript-obfuscator](https://github.com/javascript-obfuscator/javascript-obfuscator)

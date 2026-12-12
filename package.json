@@ -13,6 +13,7 @@
     "obfuscate": "node scripts/build.mjs",
     "build": "node scripts/build.mjs",
     "verify": "node scripts/verify.mjs",
+    "fetch:upstream": "node scripts/fetch-upstream.mjs",
     "test": "node scripts/verify.mjs"
   },
   "keywords": [],
