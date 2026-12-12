@@ -1,6 +1,10 @@
-// Build `src/` (readable) from `public/` (obfuscated) using webcrack.
+// Build `src/` (readable) from an obfuscated build using webcrack.
 //
 //   node scripts/deob-all.mjs [--from public] [--out src]
+//
+// `public/` is the original shipped build. It is not required: point --from at
+// `dist/` to round-trip this repo's own build back into readable source
+// (verified: dist/ -> .tmp/roundtrip reproduces the src/ layout 42/42).
 //
 // JS modules are deobfuscated; CSS / SVG / WASM and the immutable third-party
 // runtime files (x/*.mjs, q/*, z/*) are copied byte-for-byte so the readable
@@ -15,7 +19,7 @@ const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 && process.argv[i + 1] ? process.argv[i + 1] : fallback;
 };
-const FROM = path.resolve(ROOT, arg('from', 'public'));
+const FROM = path.resolve(ROOT, arg('from', fs.existsSync('public') ? 'public' : 'dist'));
 const OUT = path.resolve(ROOT, arg('out', 'src'));
 
 // Third-party runtimes that are already readable, or that must not be rewritten

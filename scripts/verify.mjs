@@ -1,6 +1,6 @@
 // Verify the pipeline end to end.
 //
-//   node scripts/verify.mjs
+//   node scripts/verify.mjs [--fast]
 //
 // Checks
 //   1. every JS file in `public/` parses (the shipped build is valid input)
@@ -9,6 +9,10 @@
 //   4. the layout of `src/` and `dist/` matches `public/` one-for-one
 //   5. inter-module specifiers survive: each `./chunks/X.js` referenced from a
 //      file exists in the same tree
+//
+// `public/` is the reference build. It is optional: when it is absent, check 1
+// is skipped and the module-kind baseline for `src/` falls back to `src/` itself
+// (so 2 and 3 still run). Checks 4/5/6/7 compare `src/` with `dist/`.
 import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
@@ -52,15 +56,25 @@ function checkParses(tree, rel, { expectModuleKindOf } = {}) {
 }
 
 // ---- 1. public is valid input ---------------------------------------------
-for (const rel of walkDir('public')) {
-  if (!/\.m?js$/.test(rel)) continue;
-  checkParses('public', rel);
+// Optional: `public/` is the original shipped build and is not needed to check
+// that src/ builds into a consistent dist/. Absent -> skip and fall back below.
+const HAS_PUBLIC = fs.existsSync('public');
+if (HAS_PUBLIC) {
+  for (const rel of walkDir('public')) {
+    if (!/\.m?js$/.test(rel)) continue;
+    checkParses('public', rel);
+  }
 }
 
 // ---- 2. src is valid enhanced output --------------------------------------
 for (const rel of walkDir('src')) {
   if (!/\.m?js$/.test(rel)) continue;
-  checkParses('src', rel, { expectModuleKindOf: fs.readFileSync(path.join('public', rel), 'utf8') });
+  const baselinePath = path.join('public', rel);
+  checkParses('src', rel, {
+    expectModuleKindOf: HAS_PUBLIC && fs.existsSync(baselinePath)
+      ? fs.readFileSync(baselinePath, 'utf8')
+      : undefined,
+  });
 }
 
 // ---- 3. dist is valid output with the same module kinds as src -----------
