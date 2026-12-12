@@ -7,15 +7,21 @@
     "**/*"
   ],
   "main": "Cc0044-0.js",
+  "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "deobfuscate": "node scripts/deob-all.mjs",
+    "obfuscate": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/verify.mjs",
+    "test": "node scripts/verify.mjs"
   },
   "keywords": [],
   "author": "",
-  "type": "commonjs",
-  "dependencies": {
+  "dependencies": {},
+  "devDependencies": {
+    "acorn": "^8.19.2",
     "esbuild": "^0.28.2",
     "javascript-obfuscator": "^5.12.0",
-    "terser": "^5.51.4"
+    "webcrack": "^2.16.0"
   }
 }
