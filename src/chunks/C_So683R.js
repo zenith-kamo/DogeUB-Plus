@@ -3351,11 +3351,21 @@ const mn = a8(aV => ({
     adKeyPassed: !!aW
   })
 }));
+// Ad popunder, disabled. Upstream armed a window-wide click listener every 90s
+// and opened https://araplhn.org/4/<id> on the next click, swallowing that click
+// via preventDefault + stopPropagation. It is never mounted any more (see the
+// ThemedApp render below); the store that drives it is kept so the component
+// tree still has its provider. The URL is redacted on purpose.
+const AD_POPUNDER_DISABLED = true;
 const fn = () => {
   const aW = mn(aZ => aZ.isVisible);
   const aX = mn(aZ => aZ.show);
   const aY = mn(aZ => aZ.consumeClick);
   a5.useEffect(() => {
+    if (AD_POPUNDER_DISABLED) {
+      aY();
+      return;
+    }
     aX();
     const aZ = setInterval(aX, 90000);
     return () => {
@@ -3363,12 +3373,12 @@ const fn = () => {
     };
   }, [aX]);
   a5.useEffect(() => {
-    if (!aW) {
+    if (AD_POPUNDER_DISABLED || !aW) {
       return;
     }
     const b0 = b1 => {
       aY();
-      window.open("https://araplhn.org/4/e00c10dabf635b72f47b61e4193bd45e", "_blank", "noopener,noreferrer");
+      // window.open("https://<redacted>", "_blank", "noopener,noreferrer");
       b1.preventDefault();
       b1.stopPropagation();
     };
@@ -3995,6 +4005,16 @@ const lr = a5.memo(() => {
   }, [aZ]);
   a5.useEffect(() => {
     let b9 = false;
+    // The adKey was a signed (Ed25519) blob fetched from a remote endpoint and
+    // AES-GCM decrypted, then verified. A valid key set adKeyPassed=true, which
+    // armed the popunder above. Verification is short-circuited so a stale key
+    // in localStorage cannot re-enable ads. Jn() is left intact for reference.
+    if (AD_POPUNDER_DISABLED) {
+      b2(false);
+      return () => {
+        b9 = true;
+      };
+    }
     (async () => {
       const ba = typeof aW.adKeyInput == "string" && aW.adKeyInput.trim() ? aW.adKeyInput.trim() : typeof aW.adKey == "string" && aW.adKey.trim() ? aW.adKey.trim() : "";
       if (!ba) {
@@ -4063,7 +4083,7 @@ const lr = a5.memo(() => {
   return a4.jsxs(a4.Fragment, {
     children: [b7 ? a4.jsx(un, {}) : a4.jsx(Y, {
       pages: b4
-    }), aZ || b1 ? null : a4.jsx(fn, {}), a4.jsx("style", {
+    }), null, a4.jsx("style", {
       children: b5
     })]
   });

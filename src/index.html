@@ -1,7 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
+    <!-- Disabled: mirror bootstrap. When the page was loaded as a mirror
+         (…?from=<original>&mid=<mirror id>), this redirected the tab to the
+         original URL after 20s, and also on any same-origin script load error,
+         by appending mirrorFailed=<id>. It is the receiving end of the
+         location.replace() in Cc0044-0.js, which is now off too.
     <script>(function(){try{let a=function(){i||n||(n=!0,r.search="",r.searchParams.set("mirrorFailed",c||"x"),r.hash=f,location.replace(r.toString()))};var h=a,e=new URLSearchParams(location.search),o=e.get("from"),c=(e.get("mid")||"").replace(/[^a-z0-9]/gi,"").slice(0,8);if(!o||window.parent!==window)return;var r=new URL(o),g=r.hostname==="storage.googleapis.com"||/\.storage\.googleapis\.com$/.test(r.hostname);if(r.protocol!=="https:"||!g)return;var f=location.hash,i=!1,n=!1;window.__mirrorBooted=function(){i=!0},window.addEventListener("error",function(s){var t=s&&s.target;!t||!t.tagName||!/^script$/i.test(t.tagName)||t.src&&t.src.indexOf(location.origin+"/")===0&&a()},!0),setTimeout(a,2e4)}catch{return}})();</script>
+    -->
 
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="" />

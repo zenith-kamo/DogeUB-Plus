@@ -173,7 +173,15 @@ window.addEventListener("vite:preloadError", b => {
     b.preventDefault();
   }
 });
+// Killed by default: this redirected the user straight off-site (location.replace,
+// below) to whichever mirror from the remote list probed fastest, and then the
+// mirror page bootstrapped itself into this tab via index.html's `?from=` handler.
+// Same flag name as the ad popunder in chunks/C_So683R.js.
+let AD_POPUNDER_DISABLED = true;
 if ((await async function () {
+  if (AD_POPUNDER_DISABLED) {
+    return null;
+  }
   if ((w = location.hostname) !== "storage.googleapis.com" && !w.endsWith(".storage.googleapis.com")) {
     return null;
   }
@@ -265,6 +273,12 @@ if ((await async function () {
     return null;
   }
   const E = encodeURIComponent(location.origin + location.pathname);
+  if (AD_POPUNDER_DISABLED) {
+    if (C) {
+      C();
+    }
+    return null;
+  }
   location.replace(`${D.url}?from=${E}&mid=${D.id}${location.hash}`);
   return D.url;
 }()) || (await async function () {
