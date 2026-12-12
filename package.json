@@ -1,0 +1,21 @@
+{
+  "name": "unblocking",
+  "version": "1.0.15",
+  "description": "Static build served via unpkg",
+  "license": "MIT",
+  "files": [
+    "**/*"
+  ],
+  "main": "Cc0044-0.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "javascript-obfuscator": "^5.12.0",
+    "terser": "^5.51.4"
+  }
+}
