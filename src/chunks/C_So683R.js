@@ -3,6 +3,25 @@ import { j as a4, r as a5, R as a6, a as a7, c as a8, G as a9, L as aa, X as ab,
 import { _ as aQ } from "./CgvsJPj0.js";
 import { getStoredOptionsSync as aR, initSettingsStore as aS, setStoredOptions as aT } from "./cg0MgL0q.js";
 import { designConfig as aU } from "./DlvjfAw4.js";
+// Logo source. Kept in one place because it is referenced from three spots
+// (navbar, the asset precache list and the offline/unsupported-browser page).
+// Note this is NOT the local ./logo.svg that ships in the bundle.
+// raw.githubusercontent.com serves the branch tip with no CDN cache, which is
+// what we want right after a push; jsDelivr is the fallback in case raw.github
+// is unreachable (blocked/captive network) and `onError` fires.
+const LOGO_URL = "https://raw.githubusercontent.com/zenith-kamo/DogeUB-Plus/refs/heads/main/src/logo.svg";
+const LOGO_FALLBACK_URL = "https://cdn.jsdelivr.net/gh/zenith-kamo/DogeUB-Plus@main/src/logo.svg";
+const LOGO_URLS = [LOGO_URL, LOGO_FALLBACK_URL];
+const logoFallback = aV => {
+  const b2 = aV?.currentTarget;
+  // Swap to the next source once; if every candidate failed, leave it alone so
+  // the img keeps whatever the browser managed to show.
+  const b3 = b2?.dataset?.logoFallbackUsed === "1" ? -1 : LOGO_URLS.findIndex(b4 => b2?.getAttribute("src") === b4);
+  const b5 = b3 === -1 ? -1 : b3 + 1;
+  if (b5 <= 0 || b5 >= LOGO_URLS.length) return;
+  if (b2) b2.dataset.logoFallbackUsed = "1";
+  b2?.setAttribute("src", LOGO_URLS[b5]);
+};
 function Q() {
   return a4.jsx("div", {
     className: "fixed inset-0 z-9999 flex items-center justify-center bg-inherit",
@@ -1706,7 +1725,8 @@ const _t = a5.memo(({
   }), [b0.type, aX, aY]);
   const b2 = a5.useMemo(() => ac(aV, aW && "cursor-pointer duration-300 ease-out scale-[1.12] hover:scale-[1.15]", "select-none"), [aV, aW]);
   return a4.jsx("img", {
-    src: "https://cdn.jsdelivr.net/gh/DogeNetwork/v5-assets/logo.svg",
+    src: LOGO_URL,
+    onError: logoFallback,
     className: b2,
     id: "btn-logo",
     draggable: "false",
@@ -3204,8 +3224,10 @@ const cn = async () => {
       const [aW, aX] = await Promise.all([aQ(() => import("./BdI8iAPP.js"), [], import.meta.url), an()]);
       const aY = new Set(aX);
       const aZ = ln(aW.default?.games || {}, aY);
-      const b0 = new Set([sn("logo.svg"), ...aZ]);
+      const b0 = new Set([LOGO_URL, LOGO_FALLBACK_URL, ...aZ]);
       const b1 = await caches.open("dogeub-assets-v1");
+      // A logo host that fails to fetch is dropped from the precache instead of
+      // aborting it; the img onError fallback in logoFallback covers display.
       await Promise.all([...b0].filter(b2 => typeof b2 == "string" && (b2.startsWith("http") || rn.test(b2))).map(b2 => (async (b3, b4) => {
         try {
           const b5 = new URL(b4).origin === location.origin ? new Request(b4, {
@@ -3286,7 +3308,8 @@ const un = () => {
   return a4.jsxs("div", {
     className: "min-h-screen w-full flex flex-col items-center px-6 pt-16 pb-12",
     children: [a4.jsx("img", {
-      src: sn("logo.svg"),
+      src: LOGO_URL,
+      onError: logoFallback,
       alt: "logo",
       className: "w-72 max-w-[84vw] select-none",
       draggable: "false"
