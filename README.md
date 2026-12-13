@@ -6,30 +6,24 @@ The app lives here at two levels of readability:
 | ----------- | -------------------------------------------------------------------------- |
 | `src/`      | The app with the obfuscation removed — readable ES modules. **The source.** |
 | `dist/`     | `src/` re-obfuscated by this repo's build (generated, not committed).      |
-| `upstream/` | The **non-static** upstream sources this build came from (2 repos).         |
 
 `src/` is the reference. `npm run build` turns it into `dist/`, and `npm run
 verify` proves the two stay consistent (parse, module kind, layout, module
 graph, asset references, and behavioural equivalence across 18 modules).
 
-The original downloaded build (`public/`) is **not part of this repo**. It was
-the input for the first deobfuscation, and it was removed once `src/` had been
-validated against it. Nothing in the pipeline needs it:
+Both trees this work started from have been removed, since `src/` and `dist/`
+are self-contained:
 
-* `deobfuscate` defaults to `public/` if present, otherwise to `dist/`, and
-  round-tripping `dist/` reproduces the `src/` layout file-for-file.
-* `verify` skips the "shipped build parses" check when `public/` is absent.
+* `public/` — the original downloaded build, the input for the first
+  deobfuscation. Restore with `git checkout b179a98 -- public`.
+* `upstream/` — the non-static sources behind it (React JSX, a Fastify server,
+  a Vite config) plus the `v5-assets` runtime. Never read by the build; the
+  obfuscator options it defined are copied into `scripts/build.mjs`. Restore
+  with `git checkout 7edfbca -- upstream`.
 
-To restore it, check out the commit before the removal
-(`git checkout b179a98 -- public`).
-
-`upstream/` is context, not input — it is what *produced* the original build,
-and it is a different layer (React JSX, a Fastify server, a Vite config). Do not
-generate `src/` or `dist/` from it. See
-[`upstream/README-JA.md`](upstream/README-JA.md) for the two repos, the
-`static` / `non-static` split, and a size-matched comparison of the runtime
-files; the obfuscator settings in `upstream/vite.config.js` are what
-`scripts/build.mjs` mirrors.
+Nothing in the pipeline needs either one: `deobfuscate` defaults to `public/`
+when present and to `dist/` otherwise, and `verify` skips the "shipped build
+parses" check when `public/` is absent.
 
 ## Commands
 
@@ -39,7 +33,6 @@ npm install
 npm run build           # src/  -> dist/  (esbuild + javascript-obfuscator)
 npm run verify          # parse + layout + module-graph + assets + equivalence
 npm run deobfuscate     # dist/ -> readable tree (webcrack); see scripts/
-npm run fetch:upstream  # refresh upstream/ from both GitHub repos
 ```
 
 `verify` is also `npm test`. Use `node scripts/verify.mjs --fast` to skip the
@@ -85,8 +78,9 @@ did:
 shape, `import.meta`, `new URL(...)` and `?v=` query suffixes, so `dist/` is a
 drop-in replacement for a deployed copy of the app.
 
-The obfuscator options are copied from the `obf` block of the upstream
-`vite.config.js`, which is what makes the output *profile* match the original
+The obfuscator options are taken from the `obf` block of the upstream
+`vite.config.js` (copied into `scripts/build.mjs`; that upstream tree is no
+longer vendored), which is what makes the output *profile* match the original
 shipped build — mangled identifiers (`mangled`, not `_0x…` hex), no string
 encoding, no string splitting, control-flow flattening at 0.3,
 `disableConsoleOutput`:
@@ -127,14 +121,12 @@ obfuscated modules report `identical`.
 ```
 src/               deobfuscated, readable — the source
 dist/              obfuscated output of this repo's build (gitignored)
-upstream/          non-static sources (app + v5-assets), see upstream/README-JA.md
 scripts/
   deob-all.mjs     dist/ -> readable tree (defaults to public/ if present)
   build.mjs        src/  -> dist/
   verify.mjs       all of the structural + behavioural checks
   equivalence.mjs  one module, src vs dist
   equivalence-all.mjs
-  fetch-upstream.mjs
 index.html, sw.js, s_sw.js …   live in src/ and are copied to dist/
 ```
 
