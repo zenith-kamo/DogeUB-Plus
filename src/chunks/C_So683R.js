@@ -3,6 +3,7 @@ import { j as a4, r as a5, R as a6, a as a7, c as a8, G as a9, L as aa, X as ab,
 import { _ as aQ } from "./CgvsJPj0.js";
 import { getStoredOptionsSync as aR, initSettingsStore as aS, setStoredOptions as aT } from "./cg0MgL0q.js";
 import { designConfig as aU } from "./DlvjfAw4.js";
+import { LANGUAGES, detectLanguage, resolveLanguage, nextLanguage, languageLabel, t as tr } from "./i18n.js";
 // Logo source. Kept in one place because it is referenced from three spots
 // (navbar, the asset precache list and the offline/unsupported-browser page).
 // Note this is NOT the local ./logo.svg that ships in the bundle.
@@ -23,14 +24,81 @@ const logoFallback = aV => {
   b2?.setAttribute("src", LOGO_URLS[b5]);
 };
 function Q() {
+  const uL = uLang();
   return a4.jsx("div", {
     className: "fixed inset-0 z-9999 flex items-center justify-center bg-inherit",
     children: a4.jsx("h1", {
       className: "text-2xl font-semibold text-gray-300",
-      children: "Loading..."
+      children: tr("loading", uL)
     })
   });
 }
+// Language state, shared through a module-level hub so the toggle and every
+// screen that shows text agree without threading a context through.
+// `language` is the user's override (null = follow the browser); `lang` is the
+// effective language actually used for strings.
+let aq0 = null;
+const langHub = {
+  listeners: new Set(),
+  get() {
+    return aq0;
+  },
+  set(aV) {
+    aq0 = aV;
+    langHub.listeners.forEach(aW => aW(aV));
+  }
+};
+const useLang = () => {
+  const [aV, aW] = a5.useState(() => resolveLanguage(aR().language));
+  a5.useEffect(() => {
+    const aX = aY => aW(resolveLanguage(aY));
+    langHub.listeners.add(aX);
+    // Re-pick up the stored override once the settings store has hydrated;
+    // getStoredOptionsSync is empty on the very first render.
+    aS?.().then?.(() => aX(aR().language)).catch(() => {});
+    return () => langHub.listeners.delete(aX);
+  }, []);
+  const aY = a5.useCallback(aZ => {
+    langHub.set(aZ ?? null);
+    aT({
+      language: aZ ?? null
+    }).catch(() => {});
+  }, []);
+  return [aV, aY];
+};
+
+// Screens that only need to *read* the language use this. Kept separate from
+// useLang so a screen cannot accidentally reset the choice.
+const uLang = () => {
+  const [aV] = useLang();
+  return aV;
+};
+
+// The switch itself. Sits to the left of the quick links, as asked.
+const LangSwitch = ({
+  className: aV
+}) => {
+  const [aW, aX] = useLang();
+  const aY = LANGUAGES.findIndex(aZ => aZ.code === aW);
+  const b2 = LANGUAGES[aY < 0 ? 0 : aY];
+  return a4.jsxs("button", {
+    type: "button",
+    onClick: () => {
+      const b3 = LANGUAGES[(aY + 1) % LANGUAGES.length];
+      aX(b3.code);
+    },
+    title: `Language: ${b2.label} (click to switch)`,
+    "aria-label": `Language: ${b2.label}`,
+    className: ac("flex flex-col items-center justify-center relative group w-20 h-[5.5rem] rounded-md border-transparent cursor-pointer duration-200 ease-in-out", "border hover:border-[#4f4f4f1c]", aV),
+    children: [a4.jsx("div", {
+      className: "w-[2.5rem] h-[2.5rem] flex items-center justify-center rounded-full bg-[#6d6d6d73] text-sm font-bold tracking-wider",
+      children: b2.short
+    }), a4.jsx("div", {
+      className: "mt-3 text-sm font-medium text-center w-full px-1 overflow-hidden whitespace-nowrap text-ellipsis",
+      children: b2.label
+    })]
+  });
+};
 const Y = a5.memo(({
   pages: aV
 }) => a4.jsx(a5.Suspense, {
@@ -1315,6 +1383,7 @@ const Nt = ({
   });
 };
 const St = () => {
+  const uL = uLang();
   const [aW, aX] = a5.useState(() => af);
   const aY = X(bg => bg.tabs.find(bh => bh.active));
   const aZ = X(bg => bg.updateUrl);
@@ -1394,7 +1463,7 @@ const St = () => {
         size: "15"
       }), a4.jsx("input", {
         className: "h-full w-full outline-0 text-[0.8rem] ml-2",
-        placeholder: "Search with Google or enter address",
+        placeholder: tr("searchPlaceholder", uL),
         onSelect: () => aX(() => ak),
         onBlur: () => bb(b8 || b7),
         value: bd,
@@ -1450,20 +1519,21 @@ const St = () => {
   });
 };
 function Et() {
+  const uL = uLang();
   return a4.jsxs("div", {
     className: "flex flex-col items-center gap-2",
     children: [a4.jsx(ao, {
       size: 32
     }), a4.jsx("p", {
       className: "text-xl",
-      children: "Uh oh, the request failed!"
+      children: tr("requestFailed", uL)
     }), a4.jsxs("div", {
       className: "text-center mt-1",
       children: [a4.jsx("p", {
-        children: "No working Wisp server was found to route your request."
+        children: tr("wispNotFound", uL)
       }), a4.jsx("p", {
         className: "text-xs",
-        children: "Please try again later or consider setting your own Wisp server in Settings > Advanced."
+        children: tr("requestFailedHint", uL)
       })]
     })]
   });
@@ -1759,6 +1829,7 @@ const Mt = a5.memo(function ({
   nav: aX = true,
   navigating: aY
 }) {
+  const uL = uLang();
   const [b0, b1] = a5.useState("");
   const [b2, b3] = a5.useState([]);
   const b4 = a5.useRef(null);
@@ -1853,7 +1924,7 @@ const Mt = a5.memo(function ({
           children: [bf ? a4.jsx("img", {
             src: bf,
             className: "w-5 h-5 shrink-0",
-            alt: "Search icon",
+            alt: tr("searchIcon", uL),
             loading: "lazy"
           }) : a4.jsx(as, {
             size: 22
@@ -1931,6 +2002,7 @@ const qt = ({
   set: aW,
   update: aX
 }) => {
+  const uL = uLang();
   const {
     options: aZ
   } = ne();
@@ -1960,7 +2032,7 @@ const qt = ({
           },
           children: [a4.jsx(av, {
             className: "text-[1rem] mb-1",
-            children: "Add shortcut"
+            children: tr("addShortcut", uL)
           }), a4.jsx(Bt, {
             name: "Name",
             type: "name",
@@ -1981,7 +2053,7 @@ const qt = ({
                 b3();
               },
               className: "cursor-pointer duration-150 hover:opacity-80",
-              children: "Cancel"
+              children: tr("cancel", uL)
             }), a4.jsx(aw, {
               onClick: b4() && (() => {
                 aW(false);
@@ -1994,7 +2066,7 @@ const qt = ({
                 return;
               }),
               className: ac(b4() ? "cursor-pointer hover:opacity-80" : "cursor-not-allowed opacity-70", "duration-150"),
-              children: "Confirm"
+              children: tr("confirm", uL)
             })]
           })]
         })
@@ -2031,6 +2103,7 @@ const Ft = ({
   update: aX,
   initialData: aY
 }) => {
+  const uL = uLang();
   const {
     options: b0
   } = ne();
@@ -2070,7 +2143,7 @@ const Ft = ({
         },
         children: [a4.jsx(av, {
           className: "text-[1rem] mb-1",
-          children: "Edit shortcut"
+          children: tr("editShortcut", uL)
         }), a4.jsx(Ot, {
           name: "Name",
           type: "name",
@@ -2091,7 +2164,7 @@ const Ft = ({
               b4();
             },
             className: "cursor-pointer duration-150 hover:opacity-80",
-            children: "Cancel"
+            children: tr("cancel", uL)
           }), a4.jsx(aw, {
             onClick: b5() && (() => {
               aW(false);
@@ -2104,7 +2177,7 @@ const Ft = ({
               return;
             }),
             className: ac(b5() ? "cursor-pointer hover:opacity-80" : "cursor-not-allowed opacity-70", "duration-150"),
-            children: "Save"
+            children: tr("save", uL)
           })]
         })]
       })
@@ -2116,6 +2189,7 @@ const Kt = ({
   nav: aW = true,
   navigating: aX
 }) => {
+  const uL = uLang();
   const {
     options: aZ,
     updateOption: b0
@@ -2170,7 +2244,7 @@ const Kt = ({
   const bf = ac("flex flex-col items-center justify-center relative group w-20 h-[5.5rem] rounded-md border-transparent cursor-pointer duration-200 ease-in-out", aZ.type === "dark" ? "border hover:border-[#ffffff1c]" : "border-2 hover:border-[#4f4f4f1c]", "hover:backdrop-blur");
   const bg = "w-[2.5rem] h-[2.5rem] flex items-center justify-center rounded-full bg-[#6d6d6d73]";
   return a4.jsxs("div", {
-    className: ac("flex flex-wrap justify-center gap-4", aV || "w-full max-w-160 mx-auto mt-64"),
+    className: ac("flex flex-wrap justify-center items-center gap-4", aV || "w-full max-w-160 mx-auto mt-64"),
     children: [bc.map((bh, bi) => a4.jsxs("div", {
       className: bf,
       onPointerDown: vt,
@@ -2220,13 +2294,13 @@ const Kt = ({
             className: "w-full px-3 py-1.5 text-[0.74rem] flex items-center gap-2 hover:bg-white/10 duration-150 text-left",
             children: [a4.jsx(aC, {
               size: "14"
-            }), " Edit"]
+            }), " " + tr("edit", uL)]
           }), a4.jsxs("button", {
             onClick: () => bd(bc.filter((bj, bk) => bk !== bi)) || b5(null),
             className: "w-full px-3 py-1.5 text-[0.74rem] flex items-center gap-2 hover:bg-white/10 duration-150 text-left text-red-400",
             children: [a4.jsx(aD, {
               size: "14"
-            }), " Remove"]
+            }), " " + tr("remove", uL)]
           })]
         })]
       }), a4.jsx("div", {
@@ -2261,7 +2335,7 @@ const Kt = ({
         })
       }), a4.jsx("div", {
         className: "mt-3 text-sm font-medium text-center",
-        children: "New"
+        children: tr("newShortcut", uL)
       })]
     }), a4.jsx(qt, {
       state: b6.add,
@@ -2321,6 +2395,7 @@ const Gt = ({
 const Vt = ({
   conf: aV = {}
 }) => {
+  const uL = uLang();
   const aX = X(bj => bj.tabs);
   const aY = X(bj => bj.updateUrl);
   const aZ = X(bj => bj.updateTitle);
@@ -2509,7 +2584,7 @@ const Vt = ({
             className: "animate-spin"
           }), b3 === "init" && a4.jsx("p", {
             className: "mt-2",
-            children: "Finding a Wisp server to route your request..."
+            children: tr("wispFinding", uL)
           })]
         }) : b3 === false && a4.jsx(Et, {})
       }), bi && a4.jsx("iframe", {
@@ -2542,6 +2617,7 @@ const Vt = ({
   });
 };
 const Ht = () => {
+  const uL = uLang();
   const {
     tabs: aW,
     zoomLevels: aX,
@@ -2574,7 +2650,7 @@ const Ht = () => {
     className: "w-full flex justify-between items-center px-3 py-2",
     children: [a4.jsx("span", {
       className: ac("text-[0.8rem]", b4 ? undefined : "opacity-50"),
-      children: "Zoom"
+      children: tr("zoom", uL)
     }), a4.jsxs("div", {
       className: "flex items-center gap-2",
       children: [a4.jsx("button", {
@@ -2608,6 +2684,7 @@ const Zt = ({
   onClose: aW,
   inLoader: aX = false
 }) => {
+  const uL = uLang();
   const {
     options: aZ,
     updateOption: b0
@@ -2684,7 +2761,7 @@ const Zt = ({
           className: "flex items-center gap-2",
           children: [a4.jsx("h2", {
             className: "text-lg font-medium",
-            children: bg ? bd ? "Edit Bookmark" : "Create Bookmark" : "Bookmarks"
+            children: bg ? bd ? tr("editBookmark", uL) : tr("createBookmark", uL) : tr("bookmarks", uL)
           }), !bg && a4.jsx("button", {
             onClick: () => bh(true),
             className: ac("p-1 rounded-md", bw ? "hover:bg-gray-100" : "hover:bg-[#ffffff0c]"),
@@ -2703,7 +2780,7 @@ const Zt = ({
         className: "p-4 overflow-y-auto max-h-[calc(80vh-4rem)]",
         children: bg ? a4.jsxs("div", {
           className: "space-y-2",
-          children: [[["Bookmark Name", b9, ba, aG], ["Bookmark URL", b7, b8, a9], ["Bookmark Icon (URL)", bb, bc, aH]].map(([bx, by, bz, bA], bB) => a4.jsxs("div", {
+          children: [[[tr("bookmarkName", uL), b9, ba, aG], [tr("bookmarkUrl", uL), b7, b8, a9], [tr("bookmarkIcon", uL), bb, bc, aH]].map(([bx, by, bz, bA], bB) => a4.jsxs("div", {
             className: ac("flex items-center gap-2 px-3 rounded-md border", bw ? "bg-gray-50 border-gray-300" : "bg-[#ffffff0c] border-gray-700"),
             children: [a4.jsx(bA, {
               size: 16
@@ -2761,16 +2838,16 @@ const Zt = ({
                 size: 16
               }) : a4.jsx(ad, {
                 size: 16
-              }), bd ? "Save Changes" : "Add Bookmark"]
+              }), bd ? tr("saveChanges", uL) : tr("createBookmark", uL)]
             }), a4.jsx("button", {
               onClick: bu,
               className: ac("px-3 py-2 text-sm rounded-md", bw ? "bg-gray-200 hover:bg-gray-300" : "bg-[#ffffff0c] hover:bg-[#ffffff15]"),
-              children: "Cancel"
+              children: tr("cancel", uL)
             })]
           })]
         }) : b5.length === 0 ? a4.jsx("p", {
           className: "text-sm text-gray-500",
-          children: "No bookmarks yet."
+          children: tr("noBookmarks", uL)
         }) : a4.jsx("div", {
           className: "space-y-2",
           children: b5.map(bx => a4.jsxs("div", {
@@ -2851,6 +2928,7 @@ const Zt = ({
   }), document.body);
 };
 function Jt() {
+  const uL = uLang();
   const {
     showMenu: aW,
     toggleMenu: aX,
@@ -2921,7 +2999,7 @@ function Jt() {
     shortcut: "alt + n",
     fn: b9
   }, {
-    name: "Clear Tabs",
+    name: tr("clearTabs", uL),
     shortcut: "alt + c",
     fn: bb
   }, {
@@ -2938,7 +3016,7 @@ function Jt() {
     isComponent: true,
     divider: true
   }, {
-    name: "Hide UI",
+    name: tr("hideUi", uL),
     shortcut: "alt + z",
     fn: b4
   }, {
@@ -2948,7 +3026,7 @@ function Jt() {
     disabled: !b3?.current,
     divider: true
   }, {
-    name: "Return Home",
+    name: tr("returnHome", uL),
     fn: () => b6("/")
   }];
   a5.useEffect(() => {
@@ -3112,6 +3190,7 @@ const en = (aV, aW = 0.5) => {
   return `rgba(${aX},${aY},${aZ},${aW})`;
 };
 const tn = () => {
+  const uL = uLang();
   const aW = aJ();
   const aX = aq();
   const {
@@ -3138,14 +3217,14 @@ const tn = () => {
         style: {
           color: b0.text
         },
-        children: "Whoops, something broke!"
+        children: tr("broke", uL)
       }), a4.jsx("p", {
         onClick: () => location.reload(),
         className: "cursor-pointer underline",
         style: {
           color: b0.textMuted
         },
-        children: "Please refresh here"
+        children: tr("refreshHere", uL)
       })]
     });
   } else {
@@ -3269,6 +3348,7 @@ const dn = (aV, aW) => {
   return aZ;
 };
 const un = () => {
+  const uL = uLang();
   const aW = aq();
   const [aX, aY] = a5.useState({});
   const [aZ, b0] = a5.useState([]);
@@ -3315,10 +3395,10 @@ const un = () => {
       draggable: "false"
     }), a4.jsx("p", {
       className: "mt-4 text-center text-sm font-semibold",
-      children: "You're offline, but you can still play your downloaded games:"
+      children: tr("offlineGames", uL)
     }), b3.length === 0 ? a4.jsx("p", {
       className: "mt-7 text-center text-sm opacity-70",
-      children: "No downloaded local games found yet. Connect once and open a local game to save it. Note: Some games may not work offline."
+      children: tr("noLocalGames", uL)
     }) : a4.jsx("div", {
       className: "mt-8 w-full max-w-6xl flex flex-wrap justify-center gap-4",
       children: b3.map(b6 => a4.jsx("button", {
@@ -3931,12 +4011,12 @@ const Qn = () => aQ(() => import("./DBSpaQW1.js"), __vite__mapDeps([0, 1, 2, 3, 
 const Yn = () => aQ(() => import("./eu9bpj01.js"), __vite__mapDeps([9, 1, 2, 6, 3, 4, 5, 10, 11, 7, 8]), import.meta.url);
 const Xn = () => aQ(() => import("./DsBWUnLp.js"), __vite__mapDeps([12, 1, 2, 6, 3, 4, 5, 10, 11, 7, 8]), import.meta.url);
 const er = () => aQ(() => import("./B6BMdhUL.js"), __vite__mapDeps([13, 6, 1, 2, 3, 4, 5, 8, 7]), import.meta.url);
-const tr = () => aQ(() => import("./B_F08zKx.js"), __vite__mapDeps([14, 1, 2, 3, 4, 5, 15, 16, 6, 7, 8]), import.meta.url);
+const trLoader = () => aQ(() => import("./B_F08zKx.js"), __vite__mapDeps([14, 1, 2, 3, 4, 5, 15, 16, 6, 7, 8]), import.meta.url);
 const nr = Xt(Qn);
 const rr = Xt(Yn);
 const sr = Xt(Xn);
 const or = Xt(er);
-const ar = Xt(tr);
+const ar = Xt(trLoader);
 gn("/materials", Yn);
 gn("/docs", Xn);
 gn("/settings", er);
@@ -4134,4 +4214,4 @@ const mr = Object.freeze(Object.defineProperty({
 }, Symbol.toStringTag, {
   value: "Module"
 }));
-export { Zt as B, Yt as L, Kt as Q, Mt as S, cn as a, mn as b, jt as c, _t as d, dn as g, mr as m, wn as p, X as s, Wt as t, ne as u, vt as w };
+export { Zt as B, Yt as L, Kt as Q, Mt as S, cn as a, mn as b, jt as c, _t as d, dn as g, mr as m, wn as p, X as s, Wt as t, ne as u, vt as w, useLang as l };

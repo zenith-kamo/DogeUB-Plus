@@ -1,5 +1,6 @@
 import { r as q, v as w, j as y, b as z, u as A, w as B, a8 as C, ag as D } from "./CMTjp-pA.js";
-import { u as E, p as F, d, t as G } from "./C_So683R.js";
+import { u as E, p as F, d, t as G, l as uLangState } from "./C_So683R.js";
+import { t as R } from "./i18n.js";
 import { p as H } from "./DddEcRjd.js";
 const p = q.memo(({
   items: I
@@ -8,6 +9,7 @@ const p = q.memo(({
   const {
     options: L
   } = E();
+  const lang = uLangState()[0];
   const M = L.navItemActive || "#c1d4f1";
   const N = Number(L.navScale || 1);
   return y.jsx(y.Fragment, {
@@ -29,7 +31,7 @@ const p = q.memo(({
           color: K.pathname == O.route ? M : undefined,
           size: Math.round(O.size * N)
         }), y.jsx("span", {
-          children: O.name
+          children: R(O.name, lang)
         })]
       }, O.id);
     })
@@ -38,17 +40,17 @@ const p = q.memo(({
 const h = "fv297tn";
 const g = H.version;
 const v = [{
-  name: "Apps",
+  name: "navApps",
   id: "btn-a",
   type: B,
   route: "/materials"
 }, {
-  name: "Games",
+  name: "navGames",
   id: "btn-g",
   type: C,
   route: "/docs"
 }, {
-  name: "Settings",
+  name: "navSettings",
   id: "btn-s",
   type: D,
   route: "/settings"

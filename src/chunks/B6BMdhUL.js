@@ -2,16 +2,33 @@ const __vite__mapDeps = (i, m = __vite__mapDeps, d = m.f ||= ["./BeEwuUfM.js", "
 import { _ as a4 } from "./CgvsJPj0.js";
 import { r as a5, b as a6, j as a7, _ as a8, $ as a9, a0 as aa, a1 as ab, a2 as ac, a3 as ad, t as ae, a4 as af, k as ag, z as ah, Q as ai, W as aj, Z as ak, m as al, l as am, a5 as an, a6 as ao, G as ap, a7 as aq, S as ar } from "./CMTjp-pA.js";
 import { N as as } from "./BoUDKeih.js";
-import { u as at, b as au, t as av } from "./C_So683R.js";
+import { u as at, b as au, t as av, l as uLangState } from "./C_So683R.js";
+// Settings labels are built inside redux getters, so they read the language
+// directly instead of going through a hook.
+import { t as ti18n, resolveLanguage as rl } from "./i18n.js";
+// Resolved once per render from the shared hook; `tb` then stays a plain
+// helper callable from anywhere inside that render. Falls back to the sync
+// store before the hook has been read.
+let tbLang = null;
+const tb = aV => ti18n(aV, tbLang ?? rl((aF0() || {}).language));
+// Tab names stay as raw keys (they are compared against state and used for
+// search); only the displayed label is translated.
+const TAB_LABEL_KEYS = {
+  Privacy: "tabPrivacy",
+  Customize: "tabCustomize",
+  Browsing: "tabBrowsing",
+  Advanced: "tabAdvanced"
+};
+
 import { prConfig as aw, searchConfig as ax, navScaleConfig as ay, appsPerPageConfig as az, designConfig as aA, themeConfig as aB, meta as aC } from "./DlvjfAw4.js";
-import { setStoredOptions as aD, getStoredOptions as aE } from "./cg0MgL0q.js";
+import { setStoredOptions as aD, getStoredOptions as aE, getStoredOptionsSync as aF0 } from "./cg0MgL0q.js";
 import "./DddEcRjd.js";
 const R = ({
   config: a0 = [],
   selectedValue: a1,
   action: aF,
   maxW: aG = 40,
-  placeholder: aH = "Choose an option"
+  placeholder: aH = tb("chooseOption")
 }) => {
   const {
     options: aJ
@@ -107,7 +124,7 @@ function z({
 const K = ({
   defValue: a0,
   onChange: a1,
-  placeholder: aF = "Enter text",
+  placeholder: aF = tb("enterText"),
   maxW: aG = 40,
   status: aH
 }) => {
@@ -244,8 +261,8 @@ const M = ({
   }];
   const aJ = {
     1: {
-      name: "Site Title",
-      desc: "This setting allows you to change the site's tab title and icon.",
+      name: tb("setSiteTitle"),
+      desc: tb("setSiteTitleDesc"),
       config: aI,
       value: aH ? aI[aI.length - 1].value : (aC.find(aK => aK.value && typeof aK.value == "object" && aK.value.tabName === a0.tabName) || aC[0]).value,
       type: "select",
@@ -275,8 +292,8 @@ const M = ({
   };
   if (aH) {
     aJ[2] = {
-      name: "Custom Tab Title",
-      desc: "Set a custom title for the site tab.",
+      name: tb("customTabTitle"),
+      desc: tb("customTabTitleDesc"),
       value: a0.tabName === aC[0].value.tabName ? "" : a0.tabName || "",
       type: "input",
       action: aK => {
@@ -296,8 +313,8 @@ const M = ({
       }
     };
     aJ[3] = {
-      name: "Custom Tab Icon",
-      desc: "Set a custom tab icon (URL) for the site.",
+      name: tb("customTabIcon"),
+      desc: tb("customTabIconDesc"),
       value: a0.tabIcon === aC[0].value.tabIcon ? "" : a0.tabIcon || "",
       type: "input",
       action: aK => {
@@ -318,8 +335,8 @@ const M = ({
     };
   }
   aJ[4] = {
-    name: "Auto Cloak",
-    desc: "Automatically apply the selected cloak when you switch tabs, restore original when you return.",
+    name: tb("autoCloak"),
+    desc: tb("autoCloakDesc"),
     value: !!a0.clkOff,
     type: "switch",
     action: aK => {
@@ -342,8 +359,8 @@ const M = ({
     disabled: !a0.tabName || a0.tabName == aC[0].value.tabName
   };
   aJ[5] = {
-    name: "Open about:blank on startup",
-    desc: "When enabled, the about:blank tab opens automatically when you visit.",
+    name: tb("openBlankOnStart"),
+    desc: tb("openBlankOnStartDesc"),
     value: a0.aboutBlankAutoOpen === true || a0.aboutBlank && a0.aboutBlankAutoOpen !== false,
     type: "switch",
     action: aK => setTimeout(() => a1({
@@ -351,8 +368,8 @@ const M = ({
     }), 100)
   };
   aJ[6] = {
-    name: "Panic Key",
-    desc: "Enable or disable the panic key option.",
+    name: tb("panicKey"),
+    desc: tb("panicKeyDesc"),
     value: !!a0.panicToggleEnabled,
     type: "switch",
     action: aK => {
@@ -374,8 +391,8 @@ const M = ({
     }
   };
   aJ[7] = {
-    name: "Panic Shortcut",
-    desc: "Set a keybind/shortcut that redirects you to a page when pressed.",
+    name: tb("panicShortcut"),
+    desc: tb("panicShortcutDesc"),
     value: "Set Key",
     type: "button",
     action: aF,
@@ -388,40 +405,40 @@ const $ = ({
   updateOption: a1
 }) => ({
   1: {
-    name: "Site Theme",
-    desc: "Customize the appearance of the website by selecting a theme.",
+    name: tb("siteTheme"),
+    desc: tb("siteThemeDesc"),
     config: aB,
     value: H(aB, aF => aF.value?.themeName === a0.themeName, 0),
     type: "select",
     action: aF => a1(aF)
   },
   2: {
-    name: "Background Design",
-    desc: "Customize the site's background design.",
+    name: tb("backgroundDesign"),
+    desc: tb("backgroundDesignDesc"),
     config: aA,
     value: H(aA, aF => aF.value?.bgDesign === a0.bgDesign, 0),
     type: "select",
     action: aF => a1(aF)
   },
   3: {
-    name: "Apps per Page",
-    desc: "Number of apps to show per page (\"All\" will show everything).",
+    name: tb("appsPerPage"),
+    desc: tb("appsPerPageDesc"),
     config: az,
     value: H(az, aF => aF.value.itemsPerPage === (a0.itemsPerPage ?? 20), 2),
     type: "select",
     action: aF => a1(aF)
   },
   4: {
-    name: "Navigation Scale",
-    desc: "Scale navigation bar size (logo & font) globally.",
+    name: tb("navScale"),
+    desc: tb("navScaleDesc"),
     config: ay,
     value: H(ay, aF => aF.value.navScale === (a0.navScale ?? 1), 3),
     type: "select",
     action: aF => a1(aF)
   },
   5: {
-    name: "Tabs Bar",
-    desc: "Show the tabs bar, allowing you to open multiple sites when browsing.",
+    name: tb("tabsBar"),
+    desc: tb("tabsBarDesc"),
     value: a0.showTb ?? true,
     type: "switch",
     action: aF => setTimeout(() => a1({
@@ -429,8 +446,8 @@ const $ = ({
     }), 100)
   },
   6: {
-    name: "Donation button",
-    desc: "Toggle whether you want the \"Support us\" button to show.",
+    name: tb("donationButton"),
+    desc: tb("donationButtonDesc"),
     value: a0.donationBtn ?? true,
     type: "switch",
     action: aF => setTimeout(() => a1({
@@ -438,8 +455,8 @@ const $ = ({
     }), 100)
   },
   7: {
-    name: "Compact App Header",
-    desc: "Shrink the app/game header to a single line.",
+    name: tb("compactHeader"),
+    desc: tb("compactHeaderDesc"),
     value: a0.shrinkHeader ?? false,
     type: "switch",
     action: aF => setTimeout(() => a1({
@@ -452,16 +469,16 @@ const J = ({
   updateOption: a1
 }) => ({
   1: {
-    name: "Search Engine",
-    desc: "Choose the default search engine used for queries.",
+    name: tb("searchEngine"),
+    desc: tb("searchEngineDesc"),
     config: ax,
     value: H(ax, aF => aF.value?.engine === a0.engine, 0),
     type: "select",
     action: aF => a1(aF)
   },
   2: {
-    name: "Backend Engine",
-    desc: "Choose the default engine used for browsing.",
+    name: tb("backendEngine"),
+    desc: tb("backendEngineDesc"),
     config: aw,
     value: H(aw, aF => aF.value?.prType === a0.prType, 0),
     type: "select",
@@ -473,8 +490,8 @@ const F = ({
   updateOption: a1
 }) => ({
   1: {
-    name: "Confirm Leave",
-    desc: "Show a confirmation when attempting to leave the site.",
+    name: tb("confirmLeave"),
+    desc: tb("confirmLeaveDesc"),
     value: !!a0.beforeUnload,
     type: "switch",
     action: aF => {
@@ -485,8 +502,8 @@ const F = ({
     }
   },
   2: {
-    name: "Wisp Config",
-    desc: "Configure the websocket server location.",
+    name: tb("wispConfig"),
+    desc: tb("wispConfigDesc"),
     value: a0.wServer ? a0.wServer : "",
     type: "input",
     action: aF => a1({
@@ -494,8 +511,8 @@ const F = ({
     })
   },
   3: {
-    name: "Disable Ads",
-    desc: "Enter a key to disable all ads. Given to Premium Supporters & Beta Testers.",
+    name: tb("disableAds"),
+    desc: tb("disableAdsDesc"),
     value: a0.adKeyInput || a0.adKey || "",
     type: "input",
     inputValidation: "adKey",
@@ -504,17 +521,17 @@ const F = ({
     })
   },
   4: {
-    name: "Export Settings",
-    desc: "Download your current settings as a JSON file.",
+    name: tb("exportSettings"),
+    desc: tb("exportSettingsDesc"),
     type: "button",
-    value: "Export JSON",
+    value: tb("exportJson"),
     action: () => U()
   },
   5: {
-    name: "Import Settings",
-    desc: "Load settings from a JSON file and reload the site.",
+    name: tb("importSettings"),
+    desc: tb("importSettingsDesc"),
     type: "button",
-    value: "Import JSON",
+    value: tb("importJson"),
     action: () => (() => {
       const aG = document.createElement("input");
       aG.type = "file";
@@ -541,10 +558,10 @@ const F = ({
     })()
   },
   6: {
-    name: "Reset Instance",
-    desc: "Clear your site data if you are having issues.",
+    name: tb("resetInstance"),
+    desc: tb("resetInstanceDesc"),
     type: "button",
-    value: "Reset Data",
+    value: tb("resetData"),
     action: () => a4(async () => {
       const {
         resetInstance: aF
@@ -641,11 +658,11 @@ const G = ({
         },
         children: [a7.jsx(ai, {
           className: "text-[1rem] mb-1",
-          children: "Set Panic Key"
+          children: tb("setPanicKey")
         }), a7.jsxs(aj, {
           children: [a7.jsx(ak, {
             className: "text-[0.7rem]",
-            children: "Shortcut Key"
+            children: tb("shortcutKey")
           }), a7.jsx(al, {
             id: "panic-key-input",
             className: a6("w-full h-10 pl-3 rounded-lg outline-0 border", aG.type === "dark" ? "bg-black/40" : "bg-black/15"),
@@ -655,7 +672,7 @@ const G = ({
         }), a7.jsxs(aj, {
           children: [a7.jsx(ak, {
             className: "text-[0.7rem]",
-            children: "Redirect URL"
+            children: tb("redirectUrl")
           }), a7.jsx(al, {
             className: a6("w-full h-10 pl-3 rounded-md outline-0 border", aG.type === "dark" ? "bg-black/40" : "bg-black/15"),
             value: aI.url,
@@ -722,6 +739,7 @@ const Q = ({
 const X = ({
   setting: a0
 }) => {
+  tbLang = uLangState()[0];
   const {
     options: aF,
     updateOption: aG
@@ -745,16 +763,16 @@ const X = ({
   return a7.jsxs(aL, {
     children: [a0 === "Privacy" && a7.jsx(Q, {
       type: () => aJ,
-      title: "Privacy"
+      title: tb("tabPrivacy")
     }), a0 === "Customize" && a7.jsx(Q, {
       type: $,
-      title: "Customize"
+      title: tb("tabCustomize")
     }), a0 === "Browsing" && a7.jsx(Q, {
       type: J,
-      title: "Browsing"
+      title: tb("tabBrowsing")
     }), a0 === "Advanced" && a7.jsx(Q, {
       type: F,
-      title: "Advanced"
+      title: tb("tabAdvanced")
     })]
   });
 };
@@ -781,6 +799,9 @@ const Z = [{
   key: "advancedConfig"
 }];
 const ee = () => {
+  // Lock in the language for this render so `tb` (a plain helper used by the
+  // getters below) sees the live value, including right after a switch.
+  tbLang = uLangState()[0];
   const {
     options: a1,
     updateOption: aF
@@ -845,7 +866,7 @@ const ee = () => {
             className: "w-4 mr-1.5"
           }), a7.jsx("input", {
             type: "text",
-            placeholder: "Filter settings",
+            placeholder: tb("filterSettings"),
             className: "bg-transparent outline-hidden w-full text-sm",
             value: aG,
             onChange: aR => aH(aR.target.value)
@@ -855,7 +876,7 @@ const ee = () => {
           children: "May contain what you're looking for"
         }), aN && aP > 1 && a7.jsxs("div", {
           className: "mt-2 text-xs text-gray-400 text-center px-2",
-          children: ["Found ", aP, " matching settings"]
+          children: [tb("foundMatches"), " ", aP, " ", tb("matchingSettings")]
         }), a7.jsx("div", {
           className: "flex flex-col gap-3 mt-5",
           children: aO.map(({
@@ -876,7 +897,7 @@ const ee = () => {
                   className: "w-5"
                 }), a7.jsx("p", {
                   className: "mx-4",
-                  children: aR
+                  children: tb(TAB_LABEL_KEYS[aR] || aR)
                 })]
               }), aU.length > 0 && a7.jsx("p", {
                 className: "ml-9 text-xs text-gray-400 truncate",

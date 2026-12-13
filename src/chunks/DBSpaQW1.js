@@ -1,7 +1,8 @@
 const __vite__mapDeps = (i, m = __vite__mapDeps, d = m.f ||= ["./BeEwuUfM.js", "./CgvsJPj0.js", "./DddEcRjd.js", "./cg0MgL0q.js"]) => i.map(i => d[i]);
 import { j as y, r as z, p as A, J as B, X as C, b as D, t as E, K as F, O as G, U as H } from "./CMTjp-pA.js";
 import { N as I } from "./BoUDKeih.js";
-import { u as J, B as K, S as L, Q as M } from "./C_So683R.js";
+import { u as J, B as K, S as L, Q as M, l as uLangState } from "./C_So683R.js";
+import { LANGUAGES, t as tr } from "./i18n.js";
 import { _ as N } from "./CgvsJPj0.js";
 import "./DddEcRjd.js";
 import "./cg0MgL0q.js";
@@ -23,13 +24,14 @@ const j = ({
   isOpen: O,
   onClose: P
 }) => {
+  const [uL] = uLangState();
   const {
     options: R
   } = J();
   const [S, T] = z.useState(false);
   const [U, V] = z.useState(false);
   const [W, X] = z.useState(false);
-  const Y = "https://discord.gg/ZBef7HnAeg";
+  const Y = "https://discord.gg/fq39dfdtBb";
   z.useEffect(() => {
     if (O) {
       V(true);
@@ -89,7 +91,7 @@ const j = ({
             style: {
               color: a2
             },
-            children: "Follow these steps to disable ads:"
+            children: tr("disableAdsIntro", uL)
           }), y.jsxs("div", {
             className: "rounded-md border p-3 flex items-start gap-3",
             style: {
@@ -107,7 +109,7 @@ const j = ({
               className: "min-w-0 text-sm",
               children: [y.jsx("div", {
                 className: "font-medium",
-                children: "Join our Discord"
+                children: tr("joinDiscord", uL)
               }), y.jsxs("div", {
                 className: "mt-1 flex items-center gap-2",
                 children: [y.jsx("a", {
@@ -161,13 +163,13 @@ const j = ({
               className: "text-sm",
               children: [y.jsx("div", {
                 className: "font-medium",
-                children: "Obtain an ad key"
+                children: tr("obtainAdKey", uL)
               }), y.jsx("div", {
                 className: "mt-1",
                 style: {
                   color: a2
                 },
-                children: "Ask in Discord and copy your ad key"
+                children: tr("askAdKey", uL)
               })]
             })]
           }), y.jsxs("div", {
@@ -187,13 +189,13 @@ const j = ({
               className: "text-sm",
               children: [y.jsx("div", {
                 className: "font-medium",
-                children: "Add key in Settings"
+                children: tr("addKeyInSettings", uL)
               }), y.jsx("div", {
                 className: "mt-1",
                 style: {
                   color: a2
                 },
-                children: "Go to Settings > Advanced and paste your ad key to disable ads."
+                children: tr("adKeyHint", uL)
               })]
             })]
           })]
@@ -202,14 +204,32 @@ const j = ({
     })]
   }), document.body);
 };
+// Language dropdown for the footer. Kept dependency-free (a native <select>
+// styled to match the surroundings) instead of reaching into the Settings
+// Combobox, which is private to that chunk and adds its own "(selected)" text.
+const LangPicker = () => {
+  const [aW, aX] = uLangState();
+  return y.jsx("select", {
+    "aria-label": "Language",
+    value: aW,
+    onChange: b0 => aX(b0.target.value),
+    className: "cursor-pointer rounded-md border border-transparent bg-transparent px-1.5 py-1 text-[0.8rem] outline-none hover:border-[#ffffff1c] focus:border-[#ffffff33]",
+    children: LANGUAGES.map(b0 => y.jsx("option", {
+      value: b0.code,
+      className: "text-black",
+      children: b0.label
+    }, b0.code))
+  });
+};
 const b = z.memo(() => {
   const {
     options: P
   } = J();
+  const [uL] = uLangState();
   const [Q, R] = z.useState(false);
   const [S, T] = z.useState(false);
   const U = z.useCallback(() => {
-    window.open("https://discord.gg/ZBef7HnAeg", "_blank");
+    window.open("https://discord.gg/fq39dfdtBb", "_blank");
   }, []);
   const V = z.useCallback(() => {
     N(async () => {
@@ -227,14 +247,17 @@ const b = z.memo(() => {
     className: "w-full fixed bottom-0 flex items-end justify-between p-2",
     children: [" ", y.jsxs("div", {
       className: "flex gap-2 items-center",
-      children: [P.donationBtn !== false && y.jsxs("a", {
+      children: [y.jsx(LangPicker, {}), y.jsx("span", {
+        className: "text-gray-500",
+        children: "•"
+      }), P.donationBtn !== false && y.jsxs("a", {
         href: "https://ko-fi.com/I3I81MF4CH",
         target: "_blank",
         rel: "noopener noreferrer",
         className: D("flex gap-1 items-center cursor-pointer", "hover:-translate-y-0.5 duration-200"),
         children: [" ", y.jsx(G, {
           className: "w-4"
-        }), " Support us", " "]
+        }), " " + tr("supportUs", uL) + " ", " "]
       }), P.donationBtn !== false && y.jsx("span", {
         className: "text-gray-500",
         children: "•"
@@ -243,14 +266,14 @@ const b = z.memo(() => {
         onClick: () => T(true),
         children: [" ", y.jsx(B, {
           className: "w-4"
-        }), " Disable Ads", " "]
+        }), " " + tr("disableAds", uL) + " ", " "]
       })]
     }), " ", y.jsxs("div", {
       className: "flex gap-2 items-center",
       children: [" ", y.jsxs("div", {
         className: D("flex gap-1 items-center cursor-pointer", "hover:-translate-y-0.5 duration-200"),
         onClick: V,
-        children: [" ", "about:blank", " "]
+        children: [" ", tr("aboutBlank", uL), " "]
       }), " ", y.jsx("span", {
         className: "text-gray-500",
         children: "•"
@@ -260,7 +283,7 @@ const b = z.memo(() => {
         children: [" ", y.jsx(h, {
           className: "w-4",
           fill: P.siteTextColor || "#a0b0c8"
-        }), " Discord", " "]
+        }), " " + tr("discord", uL) + " ", " "]
       }), " ", y.jsx("span", {
         className: "text-gray-500",
         children: "•"
@@ -269,7 +292,7 @@ const b = z.memo(() => {
         onClick: () => R(true),
         children: [" ", y.jsx(H, {
           className: "w-4"
-        }), " Bookmarks", " "]
+        }), " " + tr("bookmarks", uL) + " ", " "]
       }), " "]
     }), " ", y.jsx(K, {
       isOpen: Q,
