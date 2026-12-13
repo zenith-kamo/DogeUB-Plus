@@ -5,7 +5,7 @@ The app lives here at two levels of readability:
 | Directory   | What it is                                                                 |
 | ----------- | -------------------------------------------------------------------------- |
 | `src/`      | The app with the obfuscation removed — readable ES modules. **The source.** |
-| `dist/`     | `src/` re-obfuscated by this repo's build (generated, not committed).      |
+| `dist/`     | `src/` re-obfuscated by this repo's build (committed, see below).          |
 
 `src/` is the reference. `npm run build` turns it into `dist/`, and `npm run
 verify` proves the two stay consistent (parse, module kind, layout, module
@@ -120,7 +120,7 @@ obfuscated modules report `identical`.
 
 ```
 src/               deobfuscated, readable — the source
-dist/              obfuscated output of this repo's build (gitignored)
+dist/              obfuscated output of this repo's build (committed)
 scripts/
   deob-all.mjs     dist/ -> readable tree (defaults to public/ if present)
   build.mjs        src/  -> dist/

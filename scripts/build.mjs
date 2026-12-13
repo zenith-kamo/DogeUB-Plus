@@ -62,7 +62,10 @@ const OBFUSCATOR_OPTIONS = {
   // equivalent here is to keep ESM and never rename globals.
   target: 'browser',
   sourceMap: false,
-  seed: 0, // reproducible output
+  // NOTE: 0 is falsy inside javascript-obfuscator, so `seed: 0` does NOT pin the
+  // RNG - every build produced different output. Any non-zero value is used a
+  // seed. Verified deterministic: two runs of the same input now match.
+  seed: 20240601,
   renameGlobals: false,
   renameProperties: false,
   reservedNames: ['^__vite__', '^import\\.meta$'],
